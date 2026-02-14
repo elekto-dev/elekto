@@ -1,6 +1,7 @@
 services:
   db:
     image: postgres:17
+    hostname: db
     restart: always
     environment:
       POSTGRES_DB: elekto
