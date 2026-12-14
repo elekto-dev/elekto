@@ -14,11 +14,11 @@ The application requires a [meta]() repository to store election meta files. The
 
 #### Create a development environment
 
-The application is written in `python` using `flask` and `sqlalchemy`. This repository ships a `requirements.txt` and a `environment.yml` for conda users.
+The application is written in `python` using `flask` and `sqlalchemy`. Dependencies are declared in `pyproject.toml` and pinned in `uv.lock`; this repository also ships an `environment.yml` for conda users.
 
 ```bash
-# Installation with pip
-pip install -r requirements.txt
+# Installation with uv (add --all-extras for MySQL, PostgreSQL and uWSGI)
+uv sync --group test
 
 # Installation with Conda
 conda env create -f environment.yml && conda activate elekto

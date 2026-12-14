@@ -14,10 +14,13 @@
 
 """The running Elekto version, derived from git tags by setuptools-scm at install time."""
 
+import tomllib
 from importlib.metadata import PackageNotFoundError, version
+from pathlib import Path
 
 try:
     __version__ = version('elekto')
 except PackageNotFoundError:
-    # Running from a source checkout that was never installed (`pip install -e .`).
-    __version__ = '0.0.0+unknown'
+    # Source checkout that was never installed: use the fallback setuptools-scm would use.
+    with open(Path(__file__).parent.parent / 'pyproject.toml', 'rb') as f:
+        __version__ = tomllib.load(f)['tool']['setuptools_scm']['fallback_version']

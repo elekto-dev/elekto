@@ -1,15 +1,13 @@
-PYTHON:=venv/bin/python
-PIP:=venv/bin/pip
-PYTEST:=venv/bin/py.test
-COV:=venv/bin/coverage
+PYTHON:=.venv/bin/python
+PYTEST:=.venv/bin/py.test
+COV:=.venv/bin/coverage
 
 .PHONY: clean venv run test cov test-build test-docker
 clean:
-	rm -rf venv
+	rm -rf .venv
 
 venv: clean
-	python3.11 -m venv venv
-	$(PIP) install -r requirements.txt
+	uv sync --group test
 
 run:
 	$(PYTHON) console --run

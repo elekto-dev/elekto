@@ -1,19 +1,26 @@
 FROM python:3.13-bookworm AS base
 
-WORKDIR /app
+COPY --from=ghcr.io/astral-sh/uv:0.13.15@sha256:9e1afff0fa28872489c48436636abdb8b81f1a7cb4ad2052e73cb28b834f0027 /uv /bin/uv
 
-ADD requirements.txt /app
-RUN pip install -r requirements.txt
+WORKDIR /app
+ENV PATH=/app/.venv/bin:$PATH
+
+COPY pyproject.toml uv.lock /app/
+RUN uv sync --frozen --all-extras --no-install-project
 
 ADD . /app
 
-RUN pip install --no-deps -e .
+RUN uv sync --frozen --all-extras
 
 USER 10017
 
 ENTRYPOINT ["./entrypoint.sh"]
 
 FROM base AS test
+
+USER root
+RUN uv sync --frozen --all-extras --group test
+USER 10017
 
 RUN mkdir /tmp/app
 RUN touch /tmp/app/test.db
