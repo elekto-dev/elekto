@@ -1,15 +1,19 @@
-PYTHON:=venv/bin/python
-PIP:=venv/bin/pip
-PYTEST:=venv/bin/py.test
-COV:=venv/bin/coverage
+PYTHON:=.venv/bin/python
+PYTEST:=.venv/bin/py.test
+COV:=.venv/bin/coverage
 
-.PHONY: clean venv run test cov test-build test-docker
+.PHONY: clean venv lock run test cov test-build test-docker
 clean:
-	rm -rf venv
+	rm -rf .venv
 
 venv: clean
-	python3.11 -m venv venv
-	$(PIP) install -r requirements.txt
+	uv sync --group test
+
+# Regenerate uv.lock and the hashed requirements files the Docker image installs.
+lock:
+	uv lock
+	uv export --frozen --quiet --all-extras --no-emit-project -o requirements/main.txt
+	uv export --frozen --quiet --all-extras --no-emit-project --group test -o requirements/test.txt
 
 run:
 	$(PYTHON) console --run
