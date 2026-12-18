@@ -7,9 +7,19 @@ import pytest
 # Inject required environment variables
 # TODO: make this nicer; this injection must happen before the APP and SESSION imports (or any other imports that
 #  trigger APP and SESSION).
-os.environ['DB_CONNECTION'] = 'sqlite'
+# SQLite unless a test database is requested; a developer's own DB_CONNECTION is ignored.
+os.environ['DB_CONNECTION'] = os.environ.get('TEST_DB_CONNECTION') or 'sqlite'
+
+from sqlalchemy.engine import make_url
 
 from elekto import APP, SESSION
+
+# The fixtures drop every table, so never run against a database that is not for tests.
+_url = make_url(APP.config['DATABASE_URL'])
+if _url.get_backend_name() != 'sqlite' and not (_url.database or '').startswith('elekto_test'):
+    pytest.exit(f"Refusing to run: the database name '{_url.database}' does not start with 'elekto_test'.",
+                returncode=4)
+
 from elekto.models import meta
 from elekto.models.sql import drop_all, migrate
 from elekto.models.utils import sync
@@ -69,6 +79,9 @@ def metadir(tmpdir):
 
     with zipfile.ZipFile(zip_path, 'r') as zip_ref:
         zip_ref.extractall(meta_src)
+    # Unit tests count the sample elections; test/e2e covers the rest.
+    for extra in ('steering', 'edge'):
+        shutil.rmtree(os.path.join(main_branch_src, extra))
 
     shutil.move(main_branch_src, meta_src)
 

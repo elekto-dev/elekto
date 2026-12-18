@@ -20,7 +20,7 @@ import base64
 from datetime import datetime, timedelta
 from authlib.integrations.requests_client import OAuth2Session
 
-from elekto import constants, APP, SESSION
+from elekto import constants, logins, APP, SESSION
 from elekto.models.sql import User
 from elekto.middlewares.auth import authenticated, csrf_guard, auth_guard
 
@@ -112,7 +112,9 @@ def oauth_github_redirect():
     else:
         data = resp.json()
         expries = datetime.now() + timedelta(days=1)
-        query = SESSION.query(User).filter_by(username=data['login']).first()
+        # A login whose case changed keeps its account (and its vote).
+        # See: https://github.com/elekto-dev/elekto/issues/84
+        query = logins.find_user(SESSION, data['login'])
         if query:
             query.token = token['access_token']
             query.token_expires_at = expries

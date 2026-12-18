@@ -2,7 +2,7 @@ PYTHON:=.venv/bin/python
 PYTEST:=.venv/bin/py.test
 COV:=.venv/bin/coverage
 
-.PHONY: clean venv lock run test cov test-build test-docker
+.PHONY: clean venv lock run test cov test-build test-docker test-docker-notty test-db test-all
 clean:
 	rm -rf .venv
 
@@ -27,10 +27,17 @@ cov:
 	open htmlcov/index.html
 
 test-build:
-	docker build . -t elekto-test --target test
+	docker build $(DOCKER_BUILD_FLAGS) . -t elekto-test --target test
 
 test-docker: test-build
 	docker run -it --rm --entrypoint=./test-entrypoint.sh elekto-test
 
 test-docker-notty: test-build
 	docker run --rm --entrypoint=./test-entrypoint.sh elekto-test
+
+# Run the tests that depend on database behavior on MySQL and Postgres.
+test-db: test-build
+	./scripts/test-databases.sh elekto-test
+
+# Run every test: the whole suite on SQLite, then the database tests.
+test-all: test test-db
