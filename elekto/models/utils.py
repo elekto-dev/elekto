@@ -41,7 +41,7 @@ def parse_yaml(yaml_path):
     if os.path.exists(yaml_path) is False:
         return None
 
-    return yaml.load(open(yaml_path, 'r').read(), Loader=Loader)
+    return yaml.load(open(yaml_path, 'r', encoding='utf-8').read(), Loader=Loader)
 
 
 def parse_yaml_from_string(yaml_string):
@@ -140,7 +140,7 @@ def parse_md(md, path=True):
     """
     try:
         if path:
-            md = open(md, 'r').read()
+            md = open(md, 'r', encoding='utf-8').read()
         return markdown.markdown(md, extras=['cuddled-lists'])
     except FileNotFoundError:
         return None

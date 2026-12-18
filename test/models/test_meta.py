@@ -1,4 +1,6 @@
 import os
+import subprocess
+import sys
 from datetime import datetime
 from unittest import mock
 
@@ -173,3 +175,36 @@ def test_candidate_show_no_fields(election):
     assert candidate['key'] == 'e6n'
     assert candidate['info'] == [{'Language': 'Leetspeak'}]
     assert candidate['fields'] == {}
+
+
+def test_election_files_are_read_as_utf8(election):
+    """
+    Python picks its default encoding at startup, so this needs a new process.
+    See: https://github.com/elekto-dev/elekto/issues/162
+    """
+    name = 'Paco Xu 徐俊杰'
+    files = {
+        'election.yaml': f'name: {name}\nstart_datetime: 2025-01-01 00:00:00\nend_datetime: 2025-01-02 00:00:00\n'
+                         'show_candidate_fields: []\n',
+        'election_desc.md': name,
+        'results.md': name,
+        'candidate-pacoxu.md': f'{"-" * 61}\nname: {name}\nID: pacoxu\ninfo: []\n{"-" * 61}\n\n{name}\n',
+    }
+    for file, content in files.items():
+        with open(os.path.join(election.path, file), 'w', encoding='utf-8') as f:
+            f.write(content)
+    script = (
+        'import sys; from elekto import APP; from elekto.models.meta import Election\n'
+        'APP.config["META"]["PATH"] = sys.argv[1]\n'
+        'e = Election("name_the_app"); data = e.get(); c = e.candidate("pacoxu")\n'
+        'listed = next(x for x in e.candidates() if x["ID"] == "pacoxu")\n'
+        'print("\\n".join([data["name"], data["description"], data["results"],'
+        ' c["name"], c["description"], listed["name"]]))')
+    environment = {**os.environ, 'LC_ALL': 'C', 'PYTHONUTF8': '0', 'PYTHONIOENCODING': 'utf-8'}
+
+    result = subprocess.run(
+        [sys.executable, '-c', script, APP.config['META']['PATH']],
+        env=environment, capture_output=True, text=True, encoding='utf-8')
+
+    assert result.returncode == 0, result.stderr[-2000:]
+    assert result.stdout.count(name) == 6
