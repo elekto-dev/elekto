@@ -264,6 +264,53 @@ def test_officer_access_ignores_login_case(client: FlaskClient, load_metadir):
     assert client.get('/app/elections/name_the_app/admin/').status_code == 200
 
 
+@freeze_time('2023-08-12')
+def test_eligibility_is_the_same_on_every_page(client: FlaskClient, load_metadir):
+    (load_metadir / 'elections' / '2021' / 'GB' / 'voters.yaml').write_text(
+        'eligible_voters:\n  - 0123\n', encoding='utf-8')
+    provision_session(client, token='...', username='0123')
+    path = '/app/elections/2021---GB'
+
+    soup = BeautifulSoup(client.get(path).data, 'html.parser')
+    assert soup.find('small', attrs={'class': 'badge-blue'}).text == 'eligible'
+
+    soup = BeautifulSoup(client.get(f'{path}/vote').data, 'html.parser')
+    assert soup.find(id='draggable') is not None
+
+    response = client.get(f'{path}/exception', follow_redirects=True)
+    assert b'You are already eligible to vote in the election.' in response.data
+
+
+@freeze_time('2023-08-04')
+def test_voting_page_without_officers(client: FlaskClient, load_metadir):
+    path = load_metadir / 'elections' / 'name_the_app' / 'election.yaml'
+    path.write_text(re.sub(r'election_officers:\n(  - .*\n)+', 'election_officers:\n',
+                           path.read_text(encoding='utf-8')), encoding='utf-8')
+    assert meta.Election('name_the_app').get()['election_officers'] is None
+    provision_session(client, token='...', username='kalkayan')
+
+    soup = BeautifulSoup(client.get('/app/elections/name_the_app/vote').data, 'html.parser')
+    assert soup.find(id='draggable') is not None
+
+
+@pytest.mark.parametrize('content', [None, '', 'eligible_voters:\n'])
+@freeze_time('2023-08-04')
+def test_no_voter_list_means_not_eligible(content: str | None, client: FlaskClient, load_metadir):
+    voters = load_metadir / 'elections' / 'name_the_app' / 'voters.yaml'
+    if content is None:
+        voters.remove()
+    else:
+        voters.write_text(content, encoding='utf-8')
+    provision_session(client, token='...', username='kalkayan')
+
+    response = client.get('/app/elections/name_the_app')
+    soup = BeautifulSoup(response.data, 'html.parser')
+    assert soup.find('small', attrs={'class': 'badge-blue'}).text == 'Not eligible'
+
+    response = client.get('/app/elections/name_the_app/vote')
+    assert b'you are not in the voter list' in response.data
+
+
 @freeze_time('2023-08-01')
 def test_exception_form_ignores_login_case(client: FlaskClient, load_metadir):
     provision_session(client, token='...', username='Kalkayan')
