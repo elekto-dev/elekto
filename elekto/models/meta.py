@@ -147,7 +147,7 @@ class Election(Meta):
         files = [k for k in os.listdir(self.path) if k.startswith('candidate')]
         candidates = []
         for f in files:
-            md = open(os.path.join(self.path, f)).read()
+            md = open(os.path.join(self.path, f), encoding='utf-8').read()
             try:
                 c = utils.extract_candidate_info(md)
                 c['key'] = c['ID']
@@ -165,7 +165,7 @@ class Election(Meta):
         if not os.path.exists(path) or not os.path.isfile(path):
             return F.abort(404)
 
-        md = open(path).read()
+        md = open(path, encoding='utf-8').read()
         candidate = utils.extract_candidate_info(md)
         candidate['key'] = cid
         candidate['description'] = utils.parse_md(
