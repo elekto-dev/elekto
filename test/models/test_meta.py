@@ -69,15 +69,17 @@ def test_election_status_upcoming(mock_date, expected_status, election):
         assert election.status() == expected_status
 
 
-def test_voters_are_lowercased_strings(election):
+def test_is_voter(election):
     # YAML reads an all-digit GitHub login (e.g. 249043822) as an int
     with open(os.path.join(election.path, 'voters.yaml'), 'w') as f:
         f.write('eligible_voters:\n  - SergeyKanzhelev\n  - 249043822\n')
 
-    assert election.voters()['eligible_voters'] == ['sergeykanzhelev', '249043822']
+    assert election.is_voter('sergeykanzhelev')
+    assert election.is_voter('249043822')
+    assert not election.is_voter('jberkus')
 
 
-def test_election_officers_are_lowercased_strings(election):
+def test_is_officer(election):
     path = os.path.join(election.path, 'election.yaml')
     with open(path) as f:
         config = yaml.safe_load(f)
@@ -85,7 +87,9 @@ def test_election_officers_are_lowercased_strings(election):
     with open(path, 'w') as f:
         yaml.safe_dump(config, f)
 
-    assert election.build()['election_officers'] == ['jberkus', '12345']
+    assert election.is_officer('jberkus')
+    assert election.is_officer('12345')
+    assert not election.is_officer('kalkayan')
 
 
 def test_show_fields_empty(election):
