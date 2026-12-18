@@ -3,7 +3,8 @@ How a login listed in voters.yaml matches the login of a signed-in user.
 Used by test/test_logins.py and, through the whole app, by test/e2e.
 
 To cover a new rule, add a row here and the listed login to
-test/fixtures/e2e-meta/elections/edge/logins/voters.yaml.
+elections/edge/logins/voters.yaml in elekto-dev/elekto.meta.test, then update
+test/meta.zip (see CONTRIBUTING.md).
 """
 
 LOGIN_RULES = [
@@ -11,6 +12,10 @@ LOGIN_RULES = [
     ('serenity611', 'Serenity611', True),
     ('AnupamGhosh', 'anupamghosh', True),
     ('some-dashed-Login', 'SOME-DASHED-LOGIN', True),
+    # Fixed by hand in voters.yaml during the 2026 Steering election:
+    # kubernetes/community#9120 and #9130
+    ('jeffwan', 'Jeffwan', True),
+    ('TommyStarK', 'TommyStark', True),
     # Logins YAML would read as a number, boolean or null
     ('12345', '12345', True),
     ('0123', '0123', True),

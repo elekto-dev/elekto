@@ -12,7 +12,8 @@ def create_user(token, username='carson') -> None:
         SESSION.add(User(username=username,
                          name='Carson Weeks',
                          token=token,
-                         token_expires_at=datetime.max))
+                         # MySQL rounds microseconds up, past the largest date it can store
+                         token_expires_at=datetime.max.replace(microsecond=0)))
         SESSION.commit()
 
 

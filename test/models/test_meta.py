@@ -197,3 +197,11 @@ def test_candidate_show_no_fields(election):
     assert candidate['key'] == 'e6n'
     assert candidate['info'] == [{'Language': 'Leetspeak'}]
     assert candidate['fields'] == {}
+
+
+def test_broken_candidate_file_is_named(election):
+    with open(os.path.join(election.path, 'candidate-broken.md'), 'w') as f:
+        f.write('no header')
+
+    with pytest.raises(Exception, match='Invalid candidate file : candidate-broken.md'):
+        election.candidates()
