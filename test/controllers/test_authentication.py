@@ -224,9 +224,6 @@ def test_github_login_fails_user_not_found(get_mock, fetch_token_mock, generate_
     assert response.headers['Location'].startswith('/login?r=')
 
 
-# TODO: Add tests that check case sensitivity in GitHub usernames. GitHub's usernames are case-insensitive, but Elekto does consider these case-sensitive. This is far from the only place in the codebase to test for case-sensitivity, but it's a start.
-
-
 @freeze_time('2023-08-04')
 @mock.patch('authlib.oauth2.client.generate_token')
 @mock.patch('authlib.oauth2.client.OAuth2Client.fetch_token')
