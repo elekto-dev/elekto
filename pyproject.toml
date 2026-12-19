@@ -15,7 +15,6 @@ dependencies = [
     "flask>=3.1.0,<4",
     "flask-wtf>=1.2.2,<2",
     "markdown2>=2.5.2,<3",
-    "pandas>=2.2.3,<3",  # only used by Election.from_csv; removed by #134
     "pynacl>=1.5.0,<2",
     "python-dotenv>=1.0.1,<2",
     "pyyaml>=6.0.2,<7",
