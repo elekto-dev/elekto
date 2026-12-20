@@ -103,7 +103,6 @@ GITHUB = {
     'client_secret': env('GITHUB_CLIENT_SECRET'),
     'redirect': env('GITHUB_REDIRECT', '/oauth/github/callback'),
     'scope': 'user:login,name',
-    # On GitHub, `Ana` and `ana` are the same account.
     'case_sensitive_logins': False,
 }
 
