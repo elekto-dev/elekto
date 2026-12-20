@@ -1,6 +1,5 @@
 include:
   - ../docker-compose.yml # Defines the `db` service
-  - ./services/github-static-mock/docker-compose.yaml # Defines the `github` mock backend service
 
 services:
   integration_tests:
@@ -47,5 +46,23 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    profiles:
+      - test
+
+  cache:
+    image: redis
+    restart: always
+    ports:
+      - '6379:6379'
+    profiles:
+      - test
+  github:
+    image: ludovanorden/github-oauth-mock
+    ports:
+      - '9000:9000'
+    environment:
+      CACHE_HOST: 'cache'
+      ELEKTO_HOST: 'elekto'
+      ELEKTO_PORT: '8000'
     profiles:
       - test

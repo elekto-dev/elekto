@@ -15,11 +15,14 @@ These tests require the following to be running:
     - GITHUB_PROFILE = 'http://localhost:9000/user'
   - Start with `python console --run` (in the Elekto project).
   - Optionally also do `docker compose up` if you want to use the Postgres database it provides.
-- github-static-mock
-  - https://github.com/oduludo/github-oauth-mock
-  - Start the required Redis server with `docker compose up` in the github-oauth-mock project.
-  - Install dependencies with `poetry install`.
-  - Start the mock server with `poetry run start`.
+- github
+  - Loaded from the ludovanorden/github-oauth-mock Docker image.
+  - Source code is available at https://github.com/oduludo/github-oauth-mock
+  - This service requires a Redis instance to be running.
+- cache
+  - A Redis instance, required for the github-static-mock service.
+- integration_tests
+  - The integration tests themselves, running through Playwright headless browser.
 
 ### Tests
 Tests can be run from the `elekto/integration_tests` directory. Tests runner is Pytest, headless browser testing is done
