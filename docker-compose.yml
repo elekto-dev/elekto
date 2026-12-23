@@ -70,6 +70,7 @@ services:
 
   github:
     profiles: [integration-tests]
+    # Mocks GitHub's OAuth web flow. Source: https://github.com/oduludo/github-oauth-mock
     image: ludovanorden/github-oauth-mock
     environment:
       CACHE_HOST: cache
