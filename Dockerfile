@@ -6,13 +6,21 @@ WORKDIR /app
 COPY requirements/main.txt requirements/
 RUN pip install --require-hashes -r requirements/main.txt
 
-ADD . /app
+# Only what the app needs, so tests stay out of the production image.
+# .git is where the version is derived from.
+COPY .git .git
+COPY pyproject.toml README.md LICENSE config.py console entrypoint.sh utils.py uwsgi.ini ./
+COPY elekto elekto
 
 RUN pip install --no-deps -e .
 
 FROM deps AS test
 
+COPY requirements/test.txt requirements/
 RUN pip install --require-hashes -r requirements/test.txt
+
+COPY test-entrypoint.sh ./
+COPY test test
 
 USER 10017
 
