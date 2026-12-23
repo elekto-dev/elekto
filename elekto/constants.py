@@ -13,23 +13,20 @@
 # limitations under the License.
 #
 # Author(s):         Manish Sahani <rec.manish.sahani@gmail.com>
-import os
+
+from utils import env
 
 # Application's CSRF Security
 CSRF_STATE = 'state'
 AUTH_STATE = 'authentication'
 
-# GitHub Endpoints
-# TODO: Make the GitHub externally configurable/overridable. If not specified in env, use github.com
-github_host = 'https://github.com'
-# github_host = 'http://localhost:9000'
+# GitHub Endpoints, overridable so the integration tests can use a mock
+GITHUB_URL = env('GITHUB_URL', 'https://github.com')
+GITHUB_API_URL = env('GITHUB_API_URL', 'https://api.github.com')
 
-if os.environ.get('INTEGRATION_TEST') == 'true':
-    github_host = 'http://github:9000'
-
-GITHUB_AUTHORIZE = f'{github_host}/login/oauth/authorize'
-GITHUB_ACCESS = f'{github_host}/login/oauth/access_token'
-GITHUB_PROFILE = f'{github_host}/user'
+GITHUB_AUTHORIZE = f'{GITHUB_URL}/login/oauth/authorize'
+GITHUB_ACCESS = f'{GITHUB_URL}/login/oauth/access_token'
+GITHUB_PROFILE = f'{GITHUB_API_URL}/user'
 
 # Election attributes related constants
 ELEC_STAT_COMPLETED = 'completed'

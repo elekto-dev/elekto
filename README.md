@@ -110,7 +110,7 @@ without them. The database settings in `.env` are overridden to use the Compose 
 
 ```bash
 cp .env.example .env
-docker compose --profile app up --build
+docker compose up --build
 ```
 
 Then open http://localhost:5000.
@@ -122,9 +122,8 @@ do `make test`.
 
 Coverage is available. A report can be generated with `make cov`.
 
-The integration tests can be run in Docker Compose from the project root with `make integration_tests`.
-The `integration-tests` Compose profile starts the integration-specific Elekto instance, so do not start it alongside
-the regular `app` profile.
+The integration tests run in Docker Compose with `make integration_tests`. See
+[integration_tests/README.md](integration_tests/README.md).
 
 ### Contact Us
 

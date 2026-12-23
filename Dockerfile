@@ -22,6 +22,19 @@ ENV DB_PATH=/tmp/app/test.db
 
 CMD ["./test-entrypoint.sh"]
 
+# Browser tests. They only talk to Elekto over HTTP, so the app isn't installed here.
+FROM python:3.13-bookworm AS integration-test
+
+WORKDIR /tests
+
+COPY requirements/integration.txt requirements/
+RUN pip install --require-hashes -r requirements/integration.txt
+RUN playwright install --with-deps chromium
+
+COPY integration_tests/tests .
+
+CMD ["pytest", "."]
+
 # Last stage, so a build without --target produces the production image.
 FROM deps AS base
 

@@ -39,6 +39,12 @@ test = [
     "pytest-mock>=3.14.0",
 ]
 
+integration = [
+    "pytest>=8.3.4",
+    "pytest-playwright>=0.7.1",
+    "requests>=2.32.3,<3",
+]
+
 [project.urls]
 Homepage = "https://elekto.dev"
 Source = "https://github.com/elekto-dev/elekto"

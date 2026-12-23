@@ -1,14 +1,23 @@
+x-elekto-env: &elekto-env
+  APP_HOST: 0.0.0.0
+  DB_CONNECTION: postgresql
+  DB_HOST: db
+  DB_PORT: 5432
+  DB_DATABASE: elekto
+  DB_USERNAME: root
+  DB_PASSWORD: root
+  META_PATH: /tmp/meta
+
 services:
   db:
-    hostname: db
-    image: postgres:18
+    image: postgres:17
     restart: always
     environment:
       POSTGRES_DB: elekto
       POSTGRES_USER: root
       POSTGRES_PASSWORD: root
     volumes:
-      - pgdata:/var/lib/postgresql
+      - pgdata:/var/lib/postgresql/data
     ports:
       - '5432:5432'
     healthcheck:
@@ -22,90 +31,66 @@ services:
     ports:
       - '5000:5000'
     env_file:
-      - .env
+      - path: .env
+        required: false
     environment:
-      APP_HOST: 0.0.0.0
+      <<: *elekto-env
       APP_PORT: 5000
-      DB_CONNECTION: postgresql
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_DATABASE: elekto
-      DB_USERNAME: root
-      DB_PASSWORD: root
-      META_PATH: /tmp/meta
     depends_on:
       db:
         condition: service_healthy
-    profiles:
-      # Use either this profile or integration-tests, not both.
-      - app
 
-  integration_tests:
-    build: ./integration_tests
-    environment:
-      ELEKTO_HOST: "elekto:8000"
-      GITHUB_HOST: "github:9000"
-    depends_on:
-      elekto:
-        condition: service_healthy
-      db:
-        condition: service_healthy
-    profiles:
-      - integration-tests
-    volumes:
-      - "./integration_tests/tests:/app/tests"
-
+  # Integration tests, run with `make integration_tests`.
   elekto:
+    profiles: [integration-tests]
     build: .
-    # Select integration-tests instead of app when running this instance.
-    user: "root" # To access /app/meta/.git/FETCH_HEAD
-    ports:
-      # Links use elekto:8000; exposed for manual checking during tests.
-      - "8000:8000"
     environment:
-      DB_CONNECTION: postgresql
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_PASSWORD: root
-      DB_DATABASE: elekto
-      INTEGRATION_TEST: true
+      <<: *elekto-env
       APP_PORT: 8000
       META_REPO: https://github.com/elekto-dev/elekto.meta.test.git
       ELECTION_DIR: elections
-      META_DEPLOYMENT: local
-      META_PATH: meta
-      META_BRANCH: main
       META_SECRET: xxx
+      GITHUB_URL: http://github:9000
+      GITHUB_API_URL: http://github:9000
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://0.0.0.0:8000/app/" ]
+      test: ['CMD', 'curl', '-f', 'http://localhost:8000/app/']
       interval: 10s
+      timeout: 10s
       retries: 5
       start_period: 5s
-      timeout: 10s
     depends_on:
       db:
         condition: service_healthy
-    profiles:
-      - integration-tests
 
   cache:
+    profiles: [integration-tests]
     image: redis
-    restart: always
-    ports:
-      - '6379:6379'
-    profiles:
-      - integration-tests
 
   github:
+    profiles: [integration-tests]
     image: ludovanorden/github-oauth-mock
-    ports:
-      - '9000:9000'
     environment:
-      CACHE_HOST: 'cache'
-      ELEKTO_HOST: 'elekto'
-      ELEKTO_PORT: '8000'
-    profiles:
-      - integration-tests
+      CACHE_HOST: cache
+      ELEKTO_HOST: elekto
+      ELEKTO_PORT: 8000
+    depends_on:
+      - cache
+
+  integration_tests:
+    profiles: [integration-tests]
+    build:
+      context: .
+      target: integration-test
+    environment:
+      ELEKTO_HOST: elekto:8000
+      GITHUB_HOST: github:9000
+    volumes:
+      - ./integration_tests/tests:/tests
+    depends_on:
+      elekto:
+        condition: service_healthy
+      github:
+        condition: service_started
 
 volumes:
   pgdata:
