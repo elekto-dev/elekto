@@ -55,7 +55,7 @@ services:
       GITHUB_URL: http://github:9000
       GITHUB_API_URL: http://github:9000
     healthcheck:
-      test: ['CMD', 'curl', '-f', 'http://localhost:8000/app/']
+      test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1:8000/app/']
       interval: 10s
       timeout: 10s
       retries: 5
