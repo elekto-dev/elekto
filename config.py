@@ -103,6 +103,7 @@ GITHUB = {
     'client_secret': env('GITHUB_CLIENT_SECRET'),
     'redirect': env('GITHUB_REDIRECT', '/oauth/github/callback'),
     'scope': 'user:login,name',
+    'case_sensitive_logins': False,
 }
 
 PASSCODE_LENGTH = env('MIN_PASSCODE_LENGTH', 6)

@@ -60,14 +60,14 @@ def elections_single(eid):
     try:
         election = meta.Election(eid)
         candidates = election.candidates()
-        voters = election.voters()
         e = SESSION.query(Election).filter_by(key=eid).first()
 
         return F.render_template(
             "views/elections/single.html",
             election=election.get(),
             candidates=candidates,
-            voters=voters,
+            is_voter=election.is_voter(F.g.user.username),
+            is_officer=election.is_officer(F.g.user.username),
             voted=[v.user_id for v in e.voters],
         )
     except Exception as err:
@@ -96,7 +96,6 @@ def elections_candidate(eid, cid):
 def elections_voting_page(eid):
     election = meta.Election(eid)
     candidates = election.candidates()
-    voters = election.voters()
     e = SESSION.query(Election).filter_by(key=eid).first()
 
     # Redirect to thankyou page if already voted
@@ -136,7 +135,6 @@ def elections_voting_page(eid):
         "views/elections/vote.html",
         election=election.get(),
         candidates=candidates,
-        voters=voters,
         min_passcode_len=APP.config.get('PASSCODE_LENGTH')
     )
 
@@ -147,7 +145,6 @@ def elections_voting_page(eid):
 @has_voted_condition
 def elections_view(eid):
     election = meta.Election(eid)
-    voters = election.voters()
     e = SESSION.query(Election).filter_by(key=eid).first()
     voter = SESSION.query(Voter).filter_by(user_id=F.g.user.id,election_id=e.id).first()
 
@@ -157,7 +154,14 @@ def elections_view(eid):
         # decrypt ballot_id if passcode is correct
         ballot_voter = decrypt(voter.salt, passcode, voter.ballot_id)
         ballots = SESSION.query(Ballot).filter_by(voter=ballot_voter)
-        return F.render_template("views/elections/view_ballots.html", election=election.get(), voters=voters, voted=[v.user_id for v in e.voters], ballots=ballots)
+        return F.render_template(
+            "views/elections/view_ballots.html",
+            election=election.get(),
+            is_voter=election.is_voter(F.g.user.username),
+            is_officer=election.is_officer(F.g.user.username),
+            voted=[v.user_id for v in e.voters],
+            ballots=ballots,
+        )
 
     # if passcode is wrong
     except Exception:

@@ -21,7 +21,7 @@ import flask as F
 
 from datetime import datetime
 
-from elekto import APP, constants
+from elekto import APP, constants, logins
 from elekto.models import utils
 
 
@@ -132,9 +132,14 @@ class Election(Meta):
     def results(self):
         return utils.parse_md(os.path.join(self.path, Election.RES))
 
-    def voters(self):
-        return utils.parse_yaml(os.path.join(self.path, Election.VOT))
-        
+    def is_voter(self, login):
+        return logins.is_listed(
+            login, os.path.join(self.path, Election.VOT), 'eligible_voters')
+
+    def is_officer(self, login):
+        return logins.is_listed(
+            login, os.path.join(self.path, Election.YML), 'election_officers')
+
     def showfields(self):
         # FIXME: show_candidate_fields could be None (as is the case in the name_the_app example meta), leading to an
         #  error if showfields() is called. See: https://github.com/elekto-dev/elekto/issues/98
