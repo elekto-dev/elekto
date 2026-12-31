@@ -2,7 +2,7 @@ PYTHON:=.venv/bin/python
 PYTEST:=.venv/bin/py.test
 COV:=.venv/bin/coverage
 
-.PHONY: clean venv lock run test cov test-build test-docker
+.PHONY: clean venv lock run test cov test-build test-docker test-docker-notty integration_tests
 clean:
 	rm -rf .venv
 
@@ -34,3 +34,6 @@ test-docker: test-build
 
 test-docker-notty: test-build
 	docker run --rm --entrypoint=./test-entrypoint.sh elekto-test
+
+integration_tests:
+	docker compose --profile integration-tests up --abort-on-container-exit --exit-code-from integration_tests
