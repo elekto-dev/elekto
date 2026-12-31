@@ -3,33 +3,35 @@ x-elekto-env: &elekto-env
   DB_CONNECTION: postgresql
   DB_HOST: db
   DB_PORT: 5432
-  DB_DATABASE: elekto
-  DB_USERNAME: root
-  DB_PASSWORD: root
+  DB_DATABASE: &db-name elekto
+  DB_USERNAME: &db-user root
+  DB_PASSWORD: &db-password root
   META_PATH: /tmp/meta
+
+x-production-image: &production-image
+  context: .
+  target: base
 
 services:
   db:
     image: postgres:17
     restart: always
     environment:
-      POSTGRES_DB: elekto
-      POSTGRES_USER: root
-      POSTGRES_PASSWORD: root
+      POSTGRES_DB: *db-name
+      POSTGRES_USER: *db-user
+      POSTGRES_PASSWORD: *db-password
     volumes:
       - pgdata:/var/lib/postgresql/data
     ports:
       - '5432:5432'
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U root -d elekto']
+      test: ['CMD-SHELL', 'pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB']
       interval: 5s
       timeout: 5s
       retries: 5
 
   app:
-    build: &production-image
-      context: .
-      target: base
+    build: *production-image
     ports:
       - '5000:5000'
     env_file:
@@ -87,8 +89,6 @@ services:
     environment:
       ELEKTO_HOST: elekto:8000
       GITHUB_HOST: github:9000
-    volumes:
-      - ./integration_tests/tests:/tests
     depends_on:
       elekto:
         condition: service_healthy
