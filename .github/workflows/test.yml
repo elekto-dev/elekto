@@ -1,6 +1,10 @@
 name: Run tests
 on:
   pull_request:
+  workflow_call:  # main.yml and release-image.yml run these before publishing
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -8,6 +12,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: make test-docker-notty
+
+  # Builds the production image and runs the browser tests against it.
+  integration_tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: make integration_tests
 
   lock:
     runs-on: ubuntu-latest

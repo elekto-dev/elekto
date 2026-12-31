@@ -14,6 +14,7 @@ lock:
 	uv lock
 	uv export --frozen --quiet --all-extras --no-emit-project -o requirements/main.txt
 	uv export --frozen --quiet --all-extras --no-emit-project --group test -o requirements/test.txt
+	uv export --frozen --quiet --only-group integration -o requirements/integration.txt
 
 run:
 	$(PYTHON) console --run
@@ -35,5 +36,9 @@ test-docker: test-build
 test-docker-notty: test-build
 	docker run --rm --entrypoint=./test-entrypoint.sh elekto-test
 
+# A separate project name keeps test data out of the development database.
+INTEGRATION:=docker compose -p elekto-integration --profile integration-tests
+
 integration_tests:
-	docker compose --profile integration-tests up --abort-on-container-exit --exit-code-from integration_tests
+	$(INTEGRATION) build elekto integration_tests
+	$(INTEGRATION) run --rm integration_tests; status=$$?; $(INTEGRATION) down -v; exit $$status

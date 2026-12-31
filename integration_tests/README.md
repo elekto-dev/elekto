@@ -1,40 +1,15 @@
 # Elekto integration tests
-This directory contains the integration tests for Elekto. These test focus on the integration with Github and the way
-Github usernames flow through the Elekto application.
 
-The integration tests build in a separate container. The code in the integration_tests directory is not related to the 
-Elekto application code. Dependencies are _not_ shared.
+These tests cover the GitHub login and the way GitHub usernames flow through Elekto. They drive a real
+Elekto instance with Pytest and a headless Playwright browser.
 
-## Running tests
-Integration tests can be run through Docker Compose, running `make integration_tests` in the project root. This builds 
-and starts all required services, including the integration tests themselves. The integration_tests service binds the 
-integration tests from the host machine to the integration tests in the container, so no full rebuild is required if
-the test suite changes.
+Run them from the project root with `make integration_tests`. This needs only Docker.
 
-### Infra
-These tests require the following to be running:
-- elekto
-  - Change the Github endpoints in `elekto/constants.py` to:
-    - GITHUB_AUTHORIZE = 'http://localhost:9000/login/oauth/authorize'
-    - GITHUB_ACCESS = 'http://localhost:9000/login/oauth/access_token'
-    - GITHUB_PROFILE = 'http://localhost:9000/user'
-  - Start with `python console --run` (in the Elekto project).
-  - Optionally also do `docker compose up` if you want to use the Postgres database it provides.
-- db
-  - Postgres database for Elekto to use.
-- github
-  - Loaded from the ludovanorden/github-oauth-mock Docker image.
-  - Source code is available at https://github.com/oduludo/github-oauth-mock
-  - This service requires a Redis instance to be running.
-- cache
-  - A Redis instance, required for the github-static-mock service.
-- integration_tests
-  - The integration tests themselves, running through Playwright headless browser.
+The services are in the root `docker-compose.yml`, under the `integration-tests` profile:
 
-### Tests
-Tests runner is Pytest, headless browser testing is done using Playwright. A virtual environment is required to run the 
-tests, but the Docker Compose method is recommended. Tests assume all infra runs at the default ports.
-- Create the virtual env with `make venv`. This will also install dependencies.
-- Run tests with `make test`.
+- `elekto`: the production image, with `GITHUB_URL` and `GITHUB_API_URL` pointing at the mock
+- `github`: a GitHub OAuth mock, image `ludovanorden/github-oauth-mock` built from
+  [oduludo/github-oauth-mock](https://github.com/oduludo/github-oauth-mock), which needs `cache` (Redis)
+- `integration_tests`: the tests, built from the `integration-test` stage of the root `Dockerfile`
 
-To run tests entirely in a Docker Compose setup, run `make integration_tests` from the project root.
+Test dependencies are the `integration` group in `pyproject.toml`. Run `make lock` after changing them.

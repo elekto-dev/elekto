@@ -11,7 +11,13 @@ env:
 
 
 jobs:
+  tests:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/test.yml
+
   docker-build:
+    needs: tests
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -49,6 +55,7 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .  # local checkout, so .git reaches the build
+          target: base  # production stage
           push: ${{ github.event_name != 'pull_request' }}
           platforms: linux/amd64,linux/arm64
           tags: ${{ steps.meta.outputs.tags }}
